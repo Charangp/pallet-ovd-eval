@@ -14,7 +14,7 @@ load look like one shiny block. This project answers the question quickly and ho
 Small test sets give noisy numbers. With 30 wrapped pallets, finding 26 means the true recall is somewhere between
 about 70% and 95%. The report always shows that interval next to the number.
 
-## Results
+## Results (in progress)
 
 > To be filled in after running on real images. See "How to run" below.
 

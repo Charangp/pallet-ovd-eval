@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "palleteval"
+version = "0.1.0"
+description = "Evaluate open-vocabulary detectors on pallet images, with separate results for wrapped pallets"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pillow", "matplotlib"]
+
+[project.optional-dependencies]
+models = ["torch", "transformers>=4.40", "ultralytics>=8.1"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

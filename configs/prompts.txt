@@ -1,0 +1,6 @@
+# One prompt per line. Each prompt is evaluated on its own, and all prompts of a model are also merged with NMS.
+pallet
+wooden pallet
+pallet wrapped in plastic film
+stretch-wrapped load on a pallet
+shrink-wrapped goods

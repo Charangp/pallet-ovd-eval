@@ -85,3 +85,27 @@ def test_coco_conversion(tmp_path):
     p.write_text(json.dumps(coco))
     out = coco_to_labels(p, ["pallet_wrapped"])
     assert out["boxes"][1] == {"file": "a.jpg", "box": [20, 20, 25, 25], "tags": ["wrapped"]}
+
+
+# --- matching for datasets that label only the pallet under the load ------------------------------
+
+from palleteval import metrics as _m
+
+_BASE = (100, 400, 300, 430)          # thin labelled pallet strip
+
+
+def test_base_match_accepts_box_around_whole_load():
+    whole_load = (95, 150, 305, 432)
+    assert _m.iou(whole_load, _BASE) < 0.5          # standard IoU would call this a miss
+    assert _m.base_match(whole_load, _BASE) == 1.0
+
+
+def test_base_match_rejects_box_over_a_row_of_pallets_but_area_mode_accepts_it():
+    row = (0, 150, 800, 432)
+    assert _m.base_match(row, _BASE) == 0.0
+    assert _m.base_match(row, _BASE, width_limit=False) == 1.0
+
+
+def test_base_match_rejects_box_that_does_not_sit_on_the_pallet():
+    floating = (100, 100, 300, 300)
+    assert _m.base_match(floating, _BASE) == 0.0

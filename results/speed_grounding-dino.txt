@@ -1,0 +1,1 @@
+grounding-dino: median 1155 ms, p90 1214 ms per image (2 prompts, 30 images) -> about 0.9 images/s

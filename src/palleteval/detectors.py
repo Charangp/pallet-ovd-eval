@@ -56,9 +56,10 @@ class OWLv2:
             outputs = self.model(**inputs)
         # OWLv2 pads the image to a square, so boxes are scaled to the padded size, then clipped.
         side = max(w, h)
-        res = self.processor.post_process_object_detection(
-            outputs=outputs, target_sizes=self.torch.tensor([[side, side]]), threshold=self.min_score
-        )[0]
+        # transformers >= 5 moved this method from the processor to its image_processor
+        post = getattr(self.processor, "post_process_object_detection", None) or \
+            self.processor.image_processor.post_process_object_detection
+        res = post(outputs=outputs, target_sizes=self.torch.tensor([[side, side]]), threshold=self.min_score)[0]
         out = []
         for box, score, label in zip(res["boxes"].tolist(), res["scores"].tolist(), res["labels"].tolist()):
             x1, y1, x2, y2 = box

@@ -1,0 +1,1 @@
+owlv2: median 599 ms, p90 614 ms per image (2 prompts, 30 images) -> about 1.7 images/s

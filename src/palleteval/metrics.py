@@ -21,6 +21,39 @@ def iou(a: tuple[float, ...], b: tuple[float, ...]) -> float:
     return inter / (area_a + area_b - inter)
 
 
+# How a prediction is matched to a ground-truth pallet:
+#   "iou"  - standard: IoU >= 0.5 (labels and predictions box the same thing)
+#   "base" - for datasets that label only the pallet at the bottom of the load, while detectors box the whole
+#            load: the prediction must cover the pallet, its bottom edge must sit on the pallet, and it must
+#            not be much wider than the pallet (one box over a whole row does not count as finding each pallet).
+#   "area" - like "base" but without the width limit: counts a pallet as found even when one box covers
+#            several neighbouring pallets (the pallet *area* was found, but not the single pallet).
+MATCH_MODE = "iou"
+
+
+def base_match(pred: tuple[float, ...], gt: tuple[float, ...], width_limit: bool = True) -> float:
+    """Fraction of the labelled pallet covered by the prediction, or 0 if the box does not sit on the pallet."""
+    ix1, iy1 = max(pred[0], gt[0]), max(pred[1], gt[1])
+    ix2, iy2 = min(pred[2], gt[2]), min(pred[3], gt[3])
+    inter = max(0.0, ix2 - ix1) * max(0.0, iy2 - iy1)
+    gt_w, gt_h = gt[2] - gt[0], gt[3] - gt[1]
+    if inter == 0 or gt_w <= 0 or gt_h <= 0:
+        return 0.0
+    covered = inter / (gt_w * gt_h)
+    pred_h = pred[3] - pred[1]
+    bottom_ok = abs(pred[3] - gt[3]) <= max(0.15 * pred_h, 2 * gt_h)
+    width_ok = (not width_limit) or (pred[2] - pred[0]) <= 1.6 * gt_w
+    return covered if (bottom_ok and width_ok) else 0.0
+
+
+def similarity(pred: tuple[float, ...], gt: tuple[float, ...]) -> float:
+    if MATCH_MODE == "base":
+        return base_match(pred, gt)
+    if MATCH_MODE == "area":
+        return base_match(pred, gt, width_limit=False)
+    return iou(pred, gt)
+
+
 def nms(preds: list[Prediction], iou_thr: float = 0.5) -> list[Prediction]:
     """Class-agnostic non-maximum suppression, used when several prompts are merged."""
     keep: list[Prediction] = []
@@ -68,7 +101,7 @@ def match(dataset: Dataset, preds: list[Prediction], score_thr: float, iou_thr: 
             best_j, best_iou = -1, iou_thr
             for j, g in enumerate(gts):
                 if not used[j]:
-                    v = iou(p.box, g.box)
+                    v = similarity(p.box, g.box)
                     if v >= best_iou:
                         best_j, best_iou = j, v
             if best_j >= 0:

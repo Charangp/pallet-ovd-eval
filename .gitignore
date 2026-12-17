@@ -3,5 +3,8 @@ __pycache__/
 .venv/
 data/images/
 data/demo/
-results/
+results/*.jsonl
+results/**/*.jsonl
 *.pt
+results/extra/**/*.png
+.venv-*/

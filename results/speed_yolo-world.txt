@@ -1,0 +1,1 @@
+yolo-world: median 18 ms, p90 20 ms per image (2 prompts, 30 images) -> about 54.8 images/s

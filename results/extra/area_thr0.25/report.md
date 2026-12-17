@@ -6,7 +6,7 @@
 
 Score threshold: 0.25 · matching: pallet area found: box covers the labelled pallet and sits on it (may span several pallets) · 95% intervals (Wilson) in brackets
 
-| Model | Prompt | Recall loaded | Recall empty | Precision (all) |
+| Model | Prompt | Recall wrapped | Recall not wrapped | Precision (all) |
 |---|---|---|---|---|
 | grounding-dino | ALL PROMPTS (merged) | 226/390 = 58% [53%–63%] | 45/79 = 57% | 32% |
 | grounding-dino | pallet | 222/390 = 57% [52%–62%] | 46/79 = 58% | 37% |
@@ -28,12 +28,12 @@ Score threshold: 0.25 · matching: pallet area found: box covers the labelled pa
 
 ## Best run
 
-**grounding-dino · ALL PROMPTS (merged)** has the highest recall on loaded pallets at this threshold.
-To reach 90% recall on loaded pallets, use a score threshold of about **0.06**.
+**grounding-dino · ALL PROMPTS (merged)** has the highest recall on wrapped pallets at this threshold.
+To reach 90% recall on wrapped pallets, use a score threshold of about **0.06**.
 
-Note: with only 390 loaded pallets, the interval in brackets matters more than the single number.
+Note: with only 390 wrapped pallets, the interval in brackets matters more than the single number.
 
 ## Plots
 
-- `pr_curves.png`: precision vs recall, empty and loaded pallets, top 4 runs
-- `failures.png`: 24 tiles, missed pallets (red) and strongest false positives (orange) for the best run
+- `pr_curves.png`: precision vs recall, not wrapped and wrapped pallets, top 4 runs
+- `failures.png`: 24 tiles, missed pallets (red, with the model's boxes in orange) and strongest false positives (orange) for the best run

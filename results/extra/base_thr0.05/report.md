@@ -6,7 +6,7 @@
 
 Score threshold: 0.05 · matching: single pallet found: box covers the labelled pallet, sits on it, at most 1.6x its width · 95% intervals (Wilson) in brackets
 
-| Model | Prompt | Recall loaded | Recall empty | Precision (all) |
+| Model | Prompt | Recall wrapped | Recall not wrapped | Precision (all) |
 |---|---|---|---|---|
 | owlv2 | ALL PROMPTS (merged) | 304/390 = 78% [74%–82%] | 72/79 = 91% | 2% |
 | owlv2 | pallet wrapped in plastic film | 286/390 = 73% [69%–77%] | 65/79 = 82% | 2% |
@@ -28,12 +28,12 @@ Score threshold: 0.05 · matching: single pallet found: box covers the labelled 
 
 ## Best run
 
-**owlv2 · ALL PROMPTS (merged)** has the highest recall on loaded pallets at this threshold.
-To reach 90% recall on loaded pallets, use a score threshold of about **0.02**.
+**owlv2 · ALL PROMPTS (merged)** has the highest recall on wrapped pallets at this threshold.
+To reach 90% recall on wrapped pallets, use a score threshold of about **0.02**.
 
-Note: with only 390 loaded pallets, the interval in brackets matters more than the single number.
+Note: with only 390 wrapped pallets, the interval in brackets matters more than the single number.
 
 ## Plots
 
-- `pr_curves.png`: precision vs recall, empty and loaded pallets, top 4 runs
-- `failures.png`: 24 tiles, missed pallets (red) and strongest false positives (orange) for the best run
+- `pr_curves.png`: precision vs recall, not wrapped and wrapped pallets, top 4 runs
+- `failures.png`: 24 tiles, missed pallets (red, with the model's boxes in orange) and strongest false positives (orange) for the best run

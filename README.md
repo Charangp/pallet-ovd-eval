@@ -18,8 +18,9 @@ about 70% and 95%. The report always shows that interval next to the number.
 
 **Data:** 200 warehouse images (test and validation split) from the public
 [Pallet_improved_dataset](https://universe.roboflow.com/pallet-project/pallet_improved_dataset) on Roboflow Universe
-(CC BY 4.0), 469 labelled pallets. I tagged every pallet myself as **loaded** (390; in this warehouse almost all loads
-are shrink-wrapped bottle packs) or **empty** (79). Models ran zero-shot on a Mac (Apple GPU), five prompts each.
+(CC BY 4.0), 469 labelled pallets. I tagged every pallet myself as **wrapped** (390: the load is covered in stretch or
+shrink film) or **not wrapped** (79). In this warehouse every load is wrapped, so the not-wrapped pallets are almost
+all empty pallets or stacks of empty pallets. Models ran zero-shot on a Mac (Apple GPU), five prompts each.
 
 **Two things about the labels decided how to score.** The dataset marks only the thin pallet strip under the load
 (median 17 px high), while detectors box the whole load. Standard IoU 0.5 would call a correct box around the load
@@ -27,7 +28,7 @@ a miss, so a pallet counts as found when a box covers the labelled pallet and it
 levels: **single pallet** (the box is at most 1.6x the pallet's width, so it could guide a robot to that pallet) and
 **pallet area** (one box may span several neighbouring pallets).
 
-| Model, best prompt (score >= 0.25) | Single pallet: loaded | Single pallet: empty | Pallet area: loaded | Precision (single / area) | ms per image |
+| Model, best prompt (score >= 0.25) | Single pallet: wrapped | Single pallet: not wrapped | Pallet area: wrapped | Precision (single / area) | ms per image |
 |---|---|---|---|---|---|
 | Grounding DINO tiny, "pallet" | **28%** [24-33%] | 57% [46-67%] | 57% [52-62%] | 22% / 37% | 1155 |
 | OWLv2 base, all prompts merged | 23% [19-27%] | 28% | 48% [43-53%] | 14% / 27% | 599 |
@@ -44,16 +45,17 @@ and both at score 0.05). Speed: median per image with two prompts, Apple GPU.
   covered by a box that sits on them but is a median 2.8x wider: the model draws one box over a whole stack or row
   (red = labelled pallet, orange = model boxes in the gallery). Only 25 pallets had no box at all. For a robot that has
   to drive its forks into one pallet, that is the failure that matters.
-- **Loaded pallets are about half as likely to be found as empty ones** (28% vs 57% for Grounding DINO). The load hides
-  the pallet and the film makes neighbouring loads look like one block.
-- **Lowering the threshold is not the fix.** At score 0.05 Grounding DINO finds 63% of loaded pallets, but only 4% of
+- **Wrapped pallets are about half as likely to be found as unwrapped ones** (28% vs 57% for Grounding DINO). The load
+  hides the pallet and the film makes neighbouring loads look like one block. Here the unwrapped pallets are mostly
+  empty, so part of this gap is "load vs no load", not only the film.
+- **Lowering the threshold is not the fix.** At score 0.05 Grounding DINO finds 63% of wrapped pallets, but only 4% of
   its boxes are right. No setting reached the 90% recall target.
 - **Prompts matter a lot, and differently per model.** OWLv2 finds almost nothing with "pallet" (1%) but 19% with
   "pallet wrapped in plastic film"; Grounding DINO does best with plain "pallet".
 - **The fast model fails zero-shot.** YOLO-World runs at 18 ms per image (60x faster than Grounding DINO) but never
   scored a pallet above 0.15, so nothing passes a normal threshold.
 - **The precision numbers are too low, because the labels are incomplete.** Many of the strongest "false positives" are
-  real loaded pallets in the foreground that the dataset never labelled. A real evaluation needs complete labels first.
+  real wrapped pallets in the foreground that the dataset never labelled. A real evaluation needs complete labels first.
   Some false positives are real: the yellow pallet-wrapping machine is detected as a pallet.
 
 **What I would do next**
@@ -64,7 +66,7 @@ and both at score 0.05). Speed: median per image with two prompts, Apple GPU.
 3. Look for the pallet at the bottom edge of the detected load (e.g. with SAM), since the area is already found reliably.
 
 **Limits:** one public dataset from one warehouse; images were resized and stretched to 640x640 by the dataset; I tagged
-loaded vs empty in one pass on my own; speed was measured on a laptop GPU, not on a robot computer.
+wrapped vs not wrapped in one pass on my own; speed was measured on a laptop GPU, not on a robot computer.
 
 ## Run it on a Mac with Apple Silicon (M1–M4)
 
@@ -90,7 +92,7 @@ pip install -e ".[models,dev]"
 ### 1. Get labelled images
 
 **Public dataset (what I used):** download a Roboflow Universe dataset in COCO format, unzip it, then import it
-and tag each pallet by keyboard (`w` = wrapped/loaded, `space` = not, `o` = occluded, `b` = back, `q` = save and quit):
+and tag each pallet by keyboard (`w` = wrapped, `space` = not, `o` = occluded, `b` = back, `q` = save and quit):
 
 ```bash
 python scripts/import_roboflow.py ~/Downloads/<unzipped-folder> --max 200
@@ -106,7 +108,7 @@ whole load, so if your labels mark only the pallet, score with `--match base` (s
 ### Everything at once
 
 ```bash
-MATCH=base WRAPPED_NAME=loaded PLAIN_NAME=empty bash scripts/run_all.sh   # the settings I used
+MATCH=base PLAIN_NAME="not wrapped" bash scripts/run_all.sh   # the settings I used
 ```
 
 ### 2. Run the detectors (all prompts in `configs/prompts.txt`)
@@ -154,7 +156,7 @@ python -m palleteval.report --labels data/demo/labels.json --preds data/demo/pre
 | `src/palleteval/metrics.py` | Matching (IoU, single pallet, pallet area), recall per subset, precision, PR curves, Wilson intervals |
 | `src/palleteval/report.py` | Results table, PR plot, failure gallery (misses with the model's boxes), suggested threshold |
 | `src/palleteval/benchmark.py` | Median and p90 time per image |
-| `scripts/import_roboflow.py`, `scripts/tag_wrapped.py` | Import a public COCO dataset; tag wrapped/loaded pallets by keyboard |
+| `scripts/import_roboflow.py`, `scripts/tag_wrapped.py` | Import a public COCO dataset; tag wrapped pallets by keyboard |
 | `tests/` | Unit tests for matching and metrics (`pytest`) |
 
 Design choices:

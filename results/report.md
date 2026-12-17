@@ -1,12 +1,12 @@
 # Pallet detection report
 
-200 images · 469 pallets (390 loaded)
+200 images · 469 pallets (390 wrapped)
 
 ## Results
 
 Score threshold: 0.25 · matching: single pallet found: box covers the labelled pallet, sits on it, at most 1.6x its width · 95% intervals (Wilson) in brackets
 
-| Model | Prompt | Recall loaded | Recall empty | Precision (all) |
+| Model | Prompt | Recall wrapped | Recall not wrapped | Precision (all) |
 |---|---|---|---|---|
 | grounding-dino | pallet | 111/390 = 28% [24%–33%] | 45/79 = 57% | 22% |
 | grounding-dino | ALL PROMPTS (merged) | 106/390 = 27% [23%–32%] | 44/79 = 56% | 17% |
@@ -28,12 +28,12 @@ Score threshold: 0.25 · matching: single pallet found: box covers the labelled 
 
 ## Best run
 
-**grounding-dino · pallet** has the highest recall on loaded pallets at this threshold.
-No threshold reaches 90% recall on loaded pallets.
+**grounding-dino · pallet** has the highest recall on wrapped pallets at this threshold.
+No threshold reaches 90% recall on wrapped pallets.
 
-Note: with only 390 loaded pallets, the interval in brackets matters more than the single number.
+Note: with only 390 wrapped pallets, the interval in brackets matters more than the single number.
 
 ## Plots
 
-- `pr_curves.png`: precision vs recall, empty and loaded pallets, top 4 runs
+- `pr_curves.png`: precision vs recall, not wrapped and wrapped pallets, top 4 runs
 - `failures.png`: 24 tiles, missed pallets (red, with the model's boxes in orange) and strongest false positives (orange) for the best run

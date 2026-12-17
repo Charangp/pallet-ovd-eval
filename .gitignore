@@ -8,3 +8,4 @@ results/**/*.jsonl
 *.pt
 results/extra/**/*.png
 .venv-*/
+.check/
